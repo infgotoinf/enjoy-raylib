@@ -17,8 +17,7 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            libGL
-            raylib
+            libGLU
             raygui
 
             # X11 dependencies
@@ -42,12 +41,22 @@
             pkg-config
             pkgconf
 
+            # Wayland dependencies
+            wayland-scanner
+            gtk3
+            libxkbcommon
+            pkg-config
+            pkgconf
+
             # clang-tools # For LSP
             gdb-dashboard # For debug
           ];
 
-          # Audio dependencies
-          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [pkgs.alsa-lib];
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
+            libpulseaudio
+            wayland
+            libxkbcommon
+          ]);
         };
       }
     );

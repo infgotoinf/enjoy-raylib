@@ -68,13 +68,41 @@ set(FETCHCONTENT_BASE_DIR ${CMAKE_BINARY_DIR}/../../_deps)
 
 # === Dependencies ===
 if (${USE_RAYLIB} STREQUAL "TRUE")
-    # Fetch raylib if it wasn't found
-    # https://github.com/raysan5/raylib/releases
+    # https://github.com/raysan5/raylib/wiki/CMake-Build-Options
+    # set(INCLUDE_EVERYTHING ON CACHE BOOL "" FORCE)
+    # set(SUPPORT_GESTURES_SYSTEM OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_MOUSE_GESTURES  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_GIF_RECORDING   OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_SAVE_PNG        OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_SAVE_BMP        OFF CACHE BOOL "" FORCE)
+
+    ## File formats
+    # Images
+    # set(SUPPORT_FILEFORMAT_GIF  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_QOI  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_DDS  OFF CACHE BOOL "" FORCE)
+    # Fonts
+    # set(SUPPORT_FILEFORMAT_FNT  OFF CACHE BOOL "" FORCE)
+    # Other
+    # set(SUPPORT_FILEFORMAT_OBJ  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_MTL  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_IQM  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_VOX  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_M3D  OFF CACHE BOOL "" FORCE)
+    # Sound
+    # set(SUPPORT_FILEFORMAT_QOA  OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_XM   OFF CACHE BOOL "" FORCE)
+    # set(SUPPORT_FILEFORMAT_MOD  OFF CACHE BOOL "" FORCE)
+
+    if(LINUX)
+        set(GLFW_BUILD_X11     ON CACHE BOOL "" FORCE)
+        set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
+    endif()
+
     FetchContent_Declare(
         raylib
         URL https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
         URL_HASH SHA256=df7a13129b1bec9e73a6962efff170beba310ee6eab8f94cd000b7316b4db5ee
-        FIND_PACKAGE_ARGS
     )
 
     FetchContent_MakeAvailable(raylib)

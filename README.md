@@ -55,7 +55,7 @@ _[Steam Release](https://link)_
 ## Build dependencies
 
 > [!NOTE]
-> You can use Raylib package unless you are on Windows. You need emscripten only if you build for the Web.
+> You need emscripten only if you build for the Web.
 
 ### Windows
 

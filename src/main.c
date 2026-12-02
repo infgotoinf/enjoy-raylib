@@ -1,16 +1,16 @@
-#include "raylib.h"
-#include "raygui.h"
-
 #if defined(PLATFORM_WEB)
     #include <emscripten/emscripten.h>
 #endif
+
+#include "raylib.h"
+#include "raygui.h"
 
 
 
 // Defining constants
 //--------------------------------------------------------------------------------------------------
-#define WINDOW_WIDTH 1024
-#define WINDOW_HEIGHT 574
+#define WINDOW_WIDTH 1440
+#define WINDOW_HEIGHT 810
 #define FPS 60
 
 #define GUI_TEXT_SIZE 20
