@@ -18,6 +18,7 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             libGLU
+            raylib # For LSP
             raygui
 
             # X11 dependencies
