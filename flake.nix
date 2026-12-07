@@ -19,7 +19,6 @@
           packages = with pkgs; [
             libGLU
             raylib # For LSP
-            raygui
 
             # X11 dependencies
             libX11
