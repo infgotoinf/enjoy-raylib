@@ -49,8 +49,9 @@
             pkg-config
             pkgconf
 
-            # clang-tools # For LSP
+            clang-tools # For LSP
             gdb-dashboard # For debug
+            pkgsCross.mingwW64.stdenv.cc # To build for Windows on NixOS
           ];
 
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [

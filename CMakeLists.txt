@@ -19,16 +19,33 @@ else()
     set(CMAKE_BUILD_TYPE "${BUILD_TYPE}")
 endif()
 
-# --- OS and PLATFORM specific configuration ---
+if (NOT ("${PLATFORM}" STREQUAL "Web" OR "${PLATFORM}" STREQUAL "Desktop"))
+    message(FATAL_ERROR "Unknown PLATFORM \"${PLATFORM}\", please set PLATFORM to \"Web\" or \"Desktop\"")
+endif()
+
+if (NOT ("${OS_NAME}" STREQUAL "WIN32" OR "${OS_NAME}" STREQUAL "LINUX" OR "${OS_NAME}" STREQUAL "OSX" OR "${OS_NAME}" STREQUAL "BSD"))
+    message(FATAL_ERROR "Unknown OS_NAME \"${OS_NAME}\", please set OS_NAME to \"WIN32\", \"LINUX\", \"OSX\" or \"BSD\"")
+endif()
+
+# --- Compiler configuration ---
 if ("${PLATFORM}" STREQUAL "Desktop")
-    # APPLE and BSD to clang, cause this is how it's done in the official raylib template
-    # if (APPLE OR BSD)
-    #     set(CMAKE_C_COMPILER   clang)
-    #     set(CMAKE_CXX_COMPILER clang++)
-    # else()
+    set(CMAKE_SYSTEM_PROCESSOR x86_64)
+    if ("${OS_NAME}" STREQUAL "WIN32")
+        set(CMAKE_SYSTEM_NAME Windows)
+        set(CMAKE_C_COMPILER   x86_64-w64-mingw32-gcc)
+        set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
+        set(CMAKE_RC_COMPILER  x86_64-w64-mingw32-windres)
+    elseif ("${OS_NAME}" STREQUAL "LINUX")
+        # set(CMAKE_SYSTEM_NAME Linux)
         set(CMAKE_C_COMPILER   gcc)
         set(CMAKE_CXX_COMPILER g++)
-    # endif()
+    else()
+        set(CMAKE_C_COMPILER   clang)
+        set(CMAKE_CXX_COMPILER clang++)
+        # elseif ("${OS_NAME}" STREQUAL "OSX")
+        #      set(CMAKE_SYSTEM_NAME Darwin)
+        # endif()
+    endif()
 endif()
 
 if ("${PROJECT_LANGUAGE}" STREQUAL "C")
@@ -39,16 +56,12 @@ else()
     message(FATAL_ERROR "Unknown PROJECT_LANGUAGE \"${PROJECT_LANGUAGE}\", please set PROJECT_LANGUAGE to \"C\" or \"C++\"")
 endif()
 
-if (NOT ("${PLATFORM}" STREQUAL "Web" OR "${PLATFORM}" STREQUAL "Desktop"))
-    message(FATAL_ERROR "Unknown PLATFORM \"${PLATFORM}\", please set PLATFORM to \"Web\" or \"Desktop\"")
-endif()
-
 
 # --- Includes and settings ---
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate compile_commands.json
 
 include(FetchContent)
-set(FETCHCONTENT_QUIET FALSE) # Show download progress
+set(FETCHCONTENT_QUIET FALSE) # Shows download progress
 
 
 
@@ -62,7 +75,7 @@ add_subdirectory(src)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${PROJECT_NAME})
 
-set(FETCHCONTENT_BASE_DIR ${CMAKE_BINARY_DIR}/../../_deps)
+set(FETCHCONTENT_BASE_DIR ${CMAKE_BINARY_DIR}/../../../_deps)
 
 
 
@@ -116,7 +129,7 @@ if (${USE_RAYLIB} STREQUAL "TRUE")
     # set(SUPPORT_FILEFORMAT_MOD  OFF CACHE BOOL "" FORCE)
 
     # Don't touch this
-    if(LINUX)
+    if("${OS_NAME}" STREQUAL "LINUX")
         set(GLFW_BUILD_X11     ON CACHE BOOL "" FORCE)
         set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
     endif()
@@ -210,8 +223,13 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
             # -Werror          # Treat warning as errors
     )
 
-    if (WIN32)
-        target_link_options(${PROJECT_NAME} PRIVATE -static)
+    # https://github.com/raysan5/raylib-gamejam-template/blob/main/src/Makefile
+    if ("${OS_NAME}" STREQUAL "WIN32")
+        target_link_options(${PROJECT_NAME}
+            PRIVATE
+                -static
+                -Wl,--subsystem,windows
+        )
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
                 opengl32
@@ -220,7 +238,18 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 comdlg32
                 ole32
         )
-    elseif (APPLE)
+    elseif ("${OS_NAME}" STREQUAL "LINUX")
+        target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++)
+        target_link_libraries(${PROJECT_NAME}
+            PRIVATE
+                GL
+                m
+                pthread
+                dl
+                rt
+                X11
+        )
+    elseif ("${OS_NAME}" STREQUAL "OSX")
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
                 "-framework OpenGL"
@@ -236,9 +265,12 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 GL
                 m
                 pthread
-                dl
-                rt
                 X11
+                Xrandr
+                Xinerama
+                Xi
+                Xxf86f86vm
+                Xcursor
         )
     endif()
 endif()

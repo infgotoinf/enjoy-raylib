@@ -41,7 +41,7 @@ static void UpdateDrawFrame()
         static const int BUTTON_WIDTH = 200;
         if (GuiButton((Rectangle){ (float)logo_pos.x + (float)(logo.width - BUTTON_WIDTH) * 0.5f
                                  , logo_pos.y + (float)logo.height + 100.f
-                                 , BUTTON_WIDTH
+                                 , (float)BUTTON_WIDTH
                                  , GUI_TEXT_SIZE + GUI_TEXT_MARGIN }, "Play"))
         {
             show_text = !show_text;
