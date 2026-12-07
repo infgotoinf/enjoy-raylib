@@ -18,6 +18,7 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             libGLU
+            raygui # For LSP
             raylib # For LSP
 
             # X11 dependencies
@@ -37,10 +38,6 @@
 
             # Web support (uncomment to enable)
             emscripten
-
-            # For raygui package
-            pkg-config
-            pkgconf
 
             gcc
             cmake
