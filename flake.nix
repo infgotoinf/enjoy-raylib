@@ -36,7 +36,7 @@
             cmake
             gnumake
             ninja
-            # ccache
+            ccache
 
             # For raygui package
             pkg-config
