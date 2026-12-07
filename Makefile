@@ -9,14 +9,14 @@ PROJECT_LANGUAGE ?= C
 PLATFORM   ?= Desktop
 # PLATFORM   ?= Web
 ifeq ($(OS),Windows_NT)
-  OS_NAME ?= WIN32
+  OS_NAME ?= Windows
   # EXE_RUNNER ?= wine
 else
   UNAME_S := $(shell uname -s)
   ifeq ($(UNAME_S),Linux)
-    OS_NAME ?= LINUX
+    OS_NAME ?= Linux
   else ifeq ($(UNAME_S),Darwin)
-    OS_NAME ?= OSX
+    OS_NAME ?= MacOS
   else
     OS_NAME ?= BSD
   endif
@@ -69,7 +69,7 @@ ifeq ($(PLATFORM),Web)
 run: build
 	emrun $(BUILD_DIR)/$(PROJECT_NAME)/$(PROJECT_NAME).html
 else
-ifeq ($(OS_NAME),WIN32)
+ifeq ($(OS_NAME),Windows)
 run: build
 	cd $(BUILD_DIR)/$(PROJECT_NAME) && $(EXE_RUNNER) $(PROJECT_NAME)
 else
@@ -111,7 +111,7 @@ help:
 	@echo ""
 	@echo "  OS_NAME           The OS for which the project will be built"
 	@echo "                    Current value: $(OS_NAME)"
-	@echo "                    Possible values: WIN32, LINUX, OSX, BSD"
+	@echo "                    Possible values: Windows, Linux, MacOS, BSD"
 	@echo ""
 	@echo "  EXE_RUNNER        Program to run Windows executable file. Usefull if you want to test Windows platform on UNIX system"
 	@echo "                    Current value: $(EXE_RUNNER)"
