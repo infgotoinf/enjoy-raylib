@@ -23,26 +23,26 @@ if (NOT ("${PLATFORM}" STREQUAL "Web" OR "${PLATFORM}" STREQUAL "Desktop"))
     message(FATAL_ERROR "Unknown PLATFORM \"${PLATFORM}\", please set PLATFORM to \"Web\" or \"Desktop\"")
 endif()
 
-if (NOT ("${OS_NAME}" STREQUAL "WIN32" OR "${OS_NAME}" STREQUAL "LINUX" OR "${OS_NAME}" STREQUAL "OSX" OR "${OS_NAME}" STREQUAL "BSD"))
-    message(FATAL_ERROR "Unknown OS_NAME \"${OS_NAME}\", please set OS_NAME to \"WIN32\", \"LINUX\", \"OSX\" or \"BSD\"")
+if (NOT ("${OS_NAME}" STREQUAL "Windows" OR "${OS_NAME}" STREQUAL "Linux" OR "${OS_NAME}" STREQUAL "MacOS" OR "${OS_NAME}" STREQUAL "BSD"))
+    message(FATAL_ERROR "Unknown OS_NAME \"${OS_NAME}\", please set OS_NAME to \"Windows\", \"Linux\", \"MacOS\" or \"BSD\"")
 endif()
 
 # --- Compiler configuration ---
 if ("${PLATFORM}" STREQUAL "Desktop")
     set(CMAKE_SYSTEM_PROCESSOR x86_64)
-    if ("${OS_NAME}" STREQUAL "WIN32")
+    if ("${OS_NAME}" STREQUAL "Windows")
         set(CMAKE_SYSTEM_NAME Windows)
         set(CMAKE_C_COMPILER   x86_64-w64-mingw32-gcc)
         set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
         set(CMAKE_RC_COMPILER  x86_64-w64-mingw32-windres)
-    elseif ("${OS_NAME}" STREQUAL "LINUX")
+    elseif ("${OS_NAME}" STREQUAL "Linux")
         # set(CMAKE_SYSTEM_NAME Linux)
         set(CMAKE_C_COMPILER   gcc)
         set(CMAKE_CXX_COMPILER g++)
     else()
         set(CMAKE_C_COMPILER   clang)
         set(CMAKE_CXX_COMPILER clang++)
-        # elseif ("${OS_NAME}" STREQUAL "OSX")
+        # elseif ("${OS_NAME}" STREQUAL "MacOS")
         #      set(CMAKE_SYSTEM_NAME Darwin)
         # endif()
     endif()
@@ -129,7 +129,7 @@ if (${USE_RAYLIB} STREQUAL "TRUE")
     # set(SUPPORT_FILEFORMAT_MOD  OFF CACHE BOOL "" FORCE)
 
     # Don't touch this
-    if("${OS_NAME}" STREQUAL "LINUX")
+    if("${OS_NAME}" STREQUAL "Linux")
         set(GLFW_BUILD_X11     ON CACHE BOOL "" FORCE)
         set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
     endif()
@@ -224,7 +224,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
     )
 
     # https://github.com/raysan5/raylib-gamejam-template/blob/main/src/Makefile
-    if ("${OS_NAME}" STREQUAL "WIN32")
+    if ("${OS_NAME}" STREQUAL "Windows")
         target_link_options(${PROJECT_NAME}
             PRIVATE
                 -static
@@ -238,7 +238,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 comdlg32
                 ole32
         )
-    elseif ("${OS_NAME}" STREQUAL "LINUX")
+    elseif ("${OS_NAME}" STREQUAL "Linux")
         target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++)
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
@@ -249,7 +249,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 rt
                 X11
         )
-    elseif ("${OS_NAME}" STREQUAL "OSX")
+    elseif ("${OS_NAME}" STREQUAL "MacOS")
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
                 "-framework OpenGL"
