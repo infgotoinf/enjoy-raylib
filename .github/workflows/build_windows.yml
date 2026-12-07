@@ -48,9 +48,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: windows-ccache-${{ github.run_id }}
-        restore-keys: |
-          windows-ccache-
+        key: windows-ccache
 
     - name: Build Product
       run: |

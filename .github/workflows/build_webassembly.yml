@@ -48,9 +48,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: ${{ env.CCACHE_DIR }}
-        key: webassembly-ccache-${{ github.run_id }}
-        restore-keys: |
-          webassembly-ccache-
+        key: webassembly-ccache
 
     - name: Build Product
       run: |
