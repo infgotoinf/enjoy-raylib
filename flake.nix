@@ -29,25 +29,25 @@
             libXinerama
             libXrandr
 
-            # Web support (uncomment to enable)
-            emscripten
-
-            gcc
-            cmake
-            gnumake
-            ninja
-            ccache
-
-            # For raygui package
-            pkg-config
-            pkgconf
-
             # Wayland dependencies
             wayland-scanner
             gtk3
             libxkbcommon
             pkg-config
             pkgconf
+
+            # Web support (uncomment to enable)
+            emscripten
+
+            # For raygui package
+            pkg-config
+            pkgconf
+
+            gcc
+            cmake
+            gnumake
+            ninja
+            ccache
 
             clang-tools # For LSP
             gdb-dashboard # For debug
