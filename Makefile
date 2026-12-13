@@ -71,7 +71,7 @@ run: build
 else
 ifeq ($(OS_NAME),Windows)
 run: build
-	cd $(BUILD_DIR)/$(PROJECT_NAME) && $(EXE_RUNNER) $(PROJECT_NAME)
+	cd $(BUILD_DIR)/$(PROJECT_NAME) && $(EXE_RUNNER) ./$(PROJECT_NAME)
 else
 run: build
 	cd $(BUILD_DIR)/$(PROJECT_NAME) && ./$(PROJECT_NAME)
