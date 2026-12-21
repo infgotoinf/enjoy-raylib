@@ -53,7 +53,7 @@ jobs:
     - name: Build Product
       run: |
         cd ${{ env.PROJECT_REPO_NAME }}
-        make build PLATFORM=Desktop BUILD_TYPE=Release OS_NAME=Windows
+        make build PLATFORM=Windows BUILD_TYPE=Release
       shell: bash
 
     - name: Save ccache Cache
