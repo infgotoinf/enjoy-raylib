@@ -44,6 +44,7 @@ Enjoy 😎 🤙
 <!-- Then README.md is done delete everything above till here, including this comment -->
 
 <!-- Replace my username (infgotoinf) and repo name (enjoy-raylib) with yours to get working badges -->
+![GitHub commit activity](https://img.shields.io/github/commit-activity/t/infgotoinf/enjoy-raylib)
 ![GitHub repo size](https://img.shields.io/github/repo-size/infgotoinf/enjoy-raylib?style=flat)
 <!-- [![GitHub commits](https://img.shields.io/github/commits-since/infgotoinf/enjoy-raylib/latest)](https://github.com/infgotoinf/enjoy-raylib/commits/master) -->
 <!-- ![GitHub Repo stars](https://img.shields.io/github/stars/infgotoinf/enjoy-raylib?style=flat) -->
