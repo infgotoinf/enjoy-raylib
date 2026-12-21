@@ -186,11 +186,10 @@ if (${USE_RAYGUI} STREQUAL "TRUE")
 
     add_library(raygui_headers INTERFACE)
     target_include_directories(raygui_headers SYSTEM INTERFACE
-        "${raygui_SOURCE_DIR}/src"
+        "${DEPS_DIR}/raygui-${RAYGUI_VERSION}-src/src"
     )
-    set(RAYGUI_TARGET raygui_headers)
 
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${RAYGUI_TARGET})
+    target_link_libraries(${PROJECT_NAME} PRIVATE raygui_headers)
 endif()
 
 
