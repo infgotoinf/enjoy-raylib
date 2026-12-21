@@ -24,43 +24,14 @@ static Texture logo;
 
 
 
-// Functions
+// Defining functions
 //--------------------------------------------------------------------------------------------------
-static void UpdateDrawFrame()
-{
-    // Drawing
-    BeginDrawing();
-
-        ClearBackground(DARKGRAY);
-
-        Vector2 logo_pos = { (float)(WINDOW_WIDTH - logo.width) * 0.5f, 100 };
-        DrawTexture(logo, (int)logo_pos.x, (int)logo_pos.y, WHITE);
-
-        // Draw raygui button
-        static bool show_text = false;
-        static const int BUTTON_WIDTH = 200;
-        if (GuiButton((Rectangle){ (float)logo_pos.x + (float)(logo.width - BUTTON_WIDTH) * 0.5f
-                                 , logo_pos.y + (float)logo.height + 100.f
-                                 , (float)BUTTON_WIDTH
-                                 , GUI_TEXT_SIZE + GUI_TEXT_MARGIN }, "Play"))
-        {
-            show_text = !show_text;
-        }
-
-        if (show_text)
-        {
-            DrawText("Hello, World!", 200, WINDOW_HEIGHT - 200, GUI_TEXT_SIZE, WHITE);
-        }
-
-        DrawText("Hello, World!", 200, WINDOW_HEIGHT - 100, GUI_TEXT_SIZE, WHITE);
-
-    EndDrawing();
-}
+static void UpdateDrawFrame();
 
 
 
 //--------------------------------------------------------------------------------------------------
-// Main function
+// Declaring functions
 //--------------------------------------------------------------------------------------------------
 int main ()
 {
@@ -118,4 +89,37 @@ int main ()
     // Destroy the window and cleanup the OpenGL context
     CloseWindow();
     return 0;
+}
+
+
+
+static void UpdateDrawFrame()
+{
+    // Drawing
+    BeginDrawing();
+
+        ClearBackground(DARKGRAY);
+
+        const Vector2 logo_pos = { (float)(WINDOW_WIDTH - logo.width) * 0.5f, 100 };
+        DrawTexture(logo, (int)logo_pos.x, (int)logo_pos.y, WHITE);
+
+        // Draw raygui button
+        static bool show_text = false;
+        static const float BUTTON_WIDTH  = 200;
+        static const float BUTTON_HEIGHT = GUI_TEXT_SIZE + GUI_TEXT_MARGIN;
+        const float BUTTON_POS_X = logo_pos.x + ((float)logo.width - BUTTON_WIDTH) * 0.5f;
+        const float BUTTON_POS_Y = logo_pos.y + (float)logo.height + 100.f;
+
+        if (GuiButton((Rectangle){ BUTTON_POS_X, BUTTON_POS_Y, BUTTON_WIDTH, BUTTON_HEIGHT }
+                     , "Play"))
+        {
+            show_text = !show_text;
+        }
+
+        if (show_text)
+        {
+            DrawText("Hello, World!", 200, WINDOW_HEIGHT - 200, GUI_TEXT_SIZE, WHITE);
+        }
+
+    EndDrawing();
 }
