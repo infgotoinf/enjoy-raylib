@@ -19,23 +19,20 @@ else()
     set(CMAKE_BUILD_TYPE "${BUILD_TYPE}")
 endif()
 
-if (NOT ("${PLATFORM}" STREQUAL "Web" OR "${PLATFORM}" STREQUAL "Desktop"))
+if (NOT ("${PLATFORM}" STREQUAL "Web" OR "${PLATFORM}" STREQUAL "Windows" OR "${PLATFORM}" STREQUAL "Linux" OR "${PLATFORM}" STREQUAL "MacOS" OR "${PLATFORM}" STREQUAL "BSD"))
     message(FATAL_ERROR "Unknown PLATFORM \"${PLATFORM}\", please set PLATFORM to \"Web\" or \"Desktop\"")
 endif()
 
-if (NOT ("${OS_NAME}" STREQUAL "Windows" OR "${OS_NAME}" STREQUAL "Linux" OR "${OS_NAME}" STREQUAL "MacOS" OR "${OS_NAME}" STREQUAL "BSD"))
-    message(FATAL_ERROR "Unknown OS_NAME \"${OS_NAME}\", please set OS_NAME to \"Windows\", \"Linux\", \"MacOS\" or \"BSD\"")
-endif()
 
 # --- Compiler configuration ---
-if ("${PLATFORM}" STREQUAL "Desktop")
+if (NOT ("${PLATFORM}" STREQUAL "Web"))
     set(CMAKE_SYSTEM_PROCESSOR x86_64)
-    if ("${OS_NAME}" STREQUAL "Windows")
+    if ("${PLATFORM}" STREQUAL "Windows")
         set(CMAKE_SYSTEM_NAME Windows)
         set(CMAKE_C_COMPILER   x86_64-w64-mingw32-gcc)
         set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
         set(CMAKE_RC_COMPILER  x86_64-w64-mingw32-windres)
-    elseif ("${OS_NAME}" STREQUAL "Linux")
+    elseif ("${PLATFORM}" STREQUAL "Linux")
         # set(CMAKE_SYSTEM_NAME Linux)
         set(CMAKE_C_COMPILER   gcc)
         set(CMAKE_CXX_COMPILER g++)
@@ -61,7 +58,6 @@ endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate compile_commands.json
 
 include(FetchContent)
-set(FETCHCONTENT_QUIET FALSE) # Shows download progress
 
 
 
@@ -75,7 +71,33 @@ add_subdirectory(src)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${PROJECT_NAME})
 
-set(FETCHCONTENT_BASE_DIR ${CMAKE_BINARY_DIR}/../../../_deps)
+# set(FETCHCONTENT_BASE_DIR ${CMAKE_BINARY_DIR}/../../../_deps)
+set(DEPS_DIR "${CMAKE_BINARY_DIR}/../../_deps")
+file(MAKE_DIRECTORY "${DEPS_DIR}")
+
+# We fetch things this way, so we don't need to fetch same library
+# over and over again for each PLATFORM/BUILD_TYPE
+function(cool_fetch name version url)
+    set(archive "${DEPS_DIR}/${name}-${version}.tar.gz")
+    if (NOT EXISTS "${archive}")
+        message(STATUS "[Downloading ${name} ${version}]")
+
+        file(
+            DOWNLOAD "${url}" "${archive}.download"
+            STATUS download_status
+            SHOW_PROGRESS
+        )
+        file(RENAME "${archive}.download" "${archive}")
+    endif()
+
+    FetchContent_Declare(
+        "${name}"
+        URL "file://${archive}"
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+        SOURCE_DIR "${DEPS_DIR}/${name}-${version}-src"
+    )
+    FetchContent_MakeAvailable("${name}")
+endfunction()
 
 
 
@@ -129,30 +151,38 @@ if (${USE_RAYLIB} STREQUAL "TRUE")
     # set(SUPPORT_FILEFORMAT_MOD  OFF CACHE BOOL "" FORCE)
 
     # Don't touch this
-    if("${OS_NAME}" STREQUAL "Linux")
+    if("${PLATFORM}" STREQUAL "Linux")
         set(GLFW_BUILD_X11     ON CACHE BOOL "" FORCE)
         set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
     endif()
 
-    FetchContent_Declare(
+    # Changing PLATFORM variable to what Raylib expects
+    set(ORIG_PLATFORM "${PLATFORM}")
+    if ("${ORIG_PLATFORM}" STREQUAL "Web")
+        set(PLATFORM "Web" CACHE STRING "" FORCE)
+    else()
+        set(PLATFORM "Desktop" CACHE STRING "" FORCE)
+    endif()
+
+    cool_fetch(
         raylib
-        URL https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
-        URL_HASH SHA256=df7a13129b1bec9e73a6962efff170beba310ee6eab8f94cd000b7316b4db5ee
+        ${RAYLIB_VERSION}
+        https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
     )
-    FetchContent_MakeAvailable(raylib)
 
     set(raylib_VERBOSE TRUE)
     target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+
+    # Changing PLATFORM variable back
+    set(PLATFORM "${ORIG_PLATFORM}" CACHE STRING "" FORCE)
 endif()
 
 if (${USE_RAYGUI} STREQUAL "TRUE")
-    # https://github.com/raysan5/raygui/releases
-    FetchContent_Declare(
+    cool_fetch(
         raygui
-        URL https://github.com/raysan5/raygui/archive/refs/tags/${RAYGUI_VERSION}.tar.gz
-        URL_HASH SHA256=0f194c4a5e837c0930aca0b6315db45d00f76fa0052d841eea94598d390c39d6
+        ${RAYGUI_VERSION}
+        https://github.com/raysan5/raygui/archive/refs/tags/${RAYGUI_VERSION}.tar.gz
     )
-    FetchContent_MakeAvailable(raygui)
 
     add_library(raygui_headers INTERFACE)
     target_include_directories(raygui_headers SYSTEM INTERFACE
@@ -199,7 +229,7 @@ if ("${PLATFORM}" STREQUAL "Web")
                 "--shell-file ${CMAKE_SOURCE_DIR}/resources/minshell.html"
         )
     endif()
-elseif ("${PLATFORM}" STREQUAL "Desktop")
+else()
     target_compile_options(${PROJECT_NAME}
         PRIVATE
             -Wall            # Standard helpful warnings
@@ -213,7 +243,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
     )
 
     # https://github.com/raysan5/raylib-gamejam-template/blob/main/src/Makefile
-    if ("${OS_NAME}" STREQUAL "Windows")
+    if ("${PLATFORM}" STREQUAL "Windows")
         target_link_options(${PROJECT_NAME}
             PRIVATE
                 -static
@@ -227,7 +257,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 comdlg32
                 ole32
         )
-    elseif ("${OS_NAME}" STREQUAL "Linux")
+    elseif ("${PLATFORM}" STREQUAL "Linux")
         target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++)
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
@@ -238,7 +268,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 rt
                 X11
         )
-    elseif ("${OS_NAME}" STREQUAL "MacOS")
+    elseif ("${PLATFORM}" STREQUAL "MacOS")
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
                 "-framework OpenGL"
@@ -248,7 +278,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 "-framework CoreVideo"
                 "-framework QuartzCore"
         )
-    else()
+    elseif ("${PLATFORM}" STREQUAL "BSD")
         target_link_libraries(${PROJECT_NAME}
             PRIVATE
                 GL
@@ -258,7 +288,7 @@ elseif ("${PLATFORM}" STREQUAL "Desktop")
                 Xrandr
                 Xinerama
                 Xi
-                Xxf86f86vm
+                Xxf86
                 Xcursor
         )
     endif()
